@@ -8,14 +8,15 @@
 // Created On      : Wed Mar 11 17:49:53 2026
 // 
 // Last Modified By: Mats
-// Last Modified On: Mon Mar 30 19:59:25 2026
-// Update Count    : 243
+// Last Modified On: Tue Apr 14 19:22:36 2026
+// Update Count    : 257
 // 
 
 
 
 #include "s2t.hpp"
 #include "str.hpp"
+#include "trans.hpp"
 
 #include <map>
 #include <sstream>
@@ -55,8 +56,12 @@ public:
     string name;
     bool transform_placeholder;
     bool is_visible;
+    TMat M;
+
+    ostream& cvs(ostream& os) const;
 };
 
+inline ostream& operator<<(ostream& os, const S2T_ctx& x) {return x.cvs(os); }
 
 class S2T_Text {
 public:
@@ -76,6 +81,7 @@ public:
 class S2T_Path {
 public:
     XYPath pth;
+    TMat M;
 };
 
 typedef deque<S2T_ctx> S2T_ctx_list_t;
@@ -126,7 +132,7 @@ public:
     bool do_path_start(const XMLElement& x, const XMLAttribute* a);
     bool do_path_end(const XMLElement& x);
 
-    void push_ctx( const S2T_ctx& ctx );
+    void push_ctx( S2T_ctx& ctx );
     void pop_ctx();
 
     void handle_directives();
@@ -476,6 +482,22 @@ S2T::do_g_start(const XMLElement& x, const XMLAttribute* a)
     ctx.transform_placeholder = true;
     ctx.is_visible = true;
 
+    TMat mat;
+    const char* trans_str = x.Attribute("transform");
+    if ( trans_str ) {
+	DD(trans_str);
+
+	bool ok = mat.parse(trans_str);
+	if ( ok && opt_d ) {
+	    cout << "\t\t\"" << trans_str << "\" :ok: " << mat << endl;
+	}
+	else {
+	    cout << "\t\t\"" << trans_str << "\" :FAILED: " << mat << endl;
+	}
+    }
+    DD(mat);
+    LL();
+    
     if ( !ctx_list.empty() )
 	ctx.is_visible &= ctx_list.front().is_visible;
     
@@ -525,6 +547,14 @@ S2T::do_path_start(const XMLElement& x, const XMLAttribute* a)
 	return false;
     }
 
+
+    TMat mat;
+    const char* trans_str = x.Attribute("transform");
+    if ( trans_str ) {
+	DD(trans_str);
+    }
+    DD(mat);
+    
 
     pathl.push_back( path );
 
@@ -616,16 +646,35 @@ S2T::do_text_end(const XMLElement& x)
 }
 
 
-void
-S2T::push_ctx( const S2T_ctx& ctx )
+
+ostream&
+S2T_ctx::cvs(ostream& os) const
 {
+    os << "{(CTX) \"" << name << "\" vis=" << is_visible << " M=" << M << '}';
+    return os;
+}
+
+
+void
+S2T::push_ctx( S2T_ctx& ctx )
+{
+    TMat M;
+    if ( !ctx_list.empty() ) {
+	M = ctx_list.front().M;
+	
+	cout << "\t\t ctx" << ctx.M << endl;
+	cout << "\t\t M  " << M << endl;
+	ctx.M = ctx.M * M;
+	cout << "\t\t ctx" << ctx.M << endl;
+	
+    }
     ctx_list.push_front(ctx);
     if ( opt_d ) {
 	S2T_ctx_list_iter_t i     = ctx_list.begin();
 	S2T_ctx_list_iter_t i_max = ctx_list.end();
 	cout << "\t\t[";
 	while ( i != i_max ) {
-	    cout << '{' << i->name <<','<< i->is_visible<< '}';
+	    cout << *i;
 	    ++i;
 	    if ( i != i_max )
 		cout << ',';

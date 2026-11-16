@@ -30,7 +30,10 @@
      inkscape:window-x="0"
      inkscape:window-y="0"
      inkscape:window-maximized="1"
-     inkscape:current-layer="layer1"><inkscape:grid
+     inkscape:current-layer="layer1"
+     inkscape:zoom="0.71535494"
+     inkscape:cx="396.30676"
+     inkscape:cy="561.25984"><inkscape:grid
        id="grid1"
        units="mm"
        originx="0"
@@ -291,4 +294,10 @@
          style="stroke-width:1"
          x="135"
          y="170.83325"
-         id="tspan5" /></text></g></svg>
+         id="tspan5" /></text><g
+       id="g1"
+       transform="translate(10.583333,5.2916667)"><path
+         style="fill:none;stroke:#000000;stroke-width:0.25"
+         d="m 5,264.99999 150,-45 H 5 Z"
+         id="path1-3"
+         inkscape:label="P_frame_2" /></g></g></svg>
