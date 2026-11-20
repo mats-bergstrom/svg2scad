@@ -8,25 +8,25 @@
 // Created On      : Sun Jan 11 21:02:01 2026
 // 
 // Last Modified By: Mats
-// Last Modified On: Thu Mar 26 19:07:30 2026
-// Update Count    : 580
+// Last Modified On: Fri Nov 20 15:52:47 2026
+// Update Count    : 607
 // 
+
+
+#include "SVG.hpp"
 
 
 // -----------------------------------------------------------------------------
 // Misc Globals
 
 int opt_d = 0;				// Debug prints.
+int opt_dd = 0;				// Debug prints, trace.
 int opt_v = 0;				// Verbose mode.
 int opt_fixme = 0;			// Print FIXMEs.
+int opt_t = 0;				// Save intermediate trees
 
-int opt_V2 = 0;				// Use v0.2 behaviour
-
-
-#include "s2d.hpp"
-#include "s2t.hpp"
-
-
+double opt_dL = 1.0;
+double opt_dR = 0.1;			// Points are equal if |x-y|<dR
 
 
 
@@ -43,9 +43,9 @@ do_help()
     cout << argv0 << "[-h][-d][-v][-t] <input>" << endl
 	 << "\t-h		Print help. (This message)." << endl
 	 << "\t-d		Turn on debug prints." << endl
+	 << "\t-t		Save intermediate trees" << endl
 	 << "\t-v		Turn on verbose mode." << endl
-	 << "\t-dL <val>	Step in curves, default = 1.0" << endl
-	 << "\t-V2		Version 0.2x behaviour" << endl;
+	 << "\t-dL <val>	Step in curves, default = 1.0" << endl;
 }
 
 int
@@ -79,8 +79,8 @@ main(int argc, const char** argv)
 	    n = 1;
 	}
 	else
-	if ( !arg.compare("-V2") ) {
-	    opt_V2 = 1;
+	if ( !arg.compare("-t") ) {
+	    opt_t = 1;
 	    n = 1;
 	}
 
@@ -122,6 +122,7 @@ main(int argc, const char** argv)
 
     string ifname( *argv );
     string ofname;
+    string tfname;
     
     // Remove any initial path components
     size_t i = ifname.rfind( '/' );
@@ -131,39 +132,60 @@ main(int argc, const char** argv)
     else {
 	ofname = ifname;
     }
+    tfname = ofname;
     ofname += ".scad";
     
     
-    if ( opt_d )
+    if ( opt_d ) {
 	cout << "Loading:" << ifname << endl;
+	cout << "Output :" << ofname << endl;
+	if ( opt_t )
+	    cout << "Tree: " << tfname << endl;
+    }
 
+    // Read the input file
     err = doc.LoadFile( ifname.c_str() );
-
     if ( opt_d ) {
 	cout<< "err = " << err << endl;
     }
 
-    S2S* the_s2s = 0;
-    int rv;
 
     if (opt_d )
 	cout << "doc==================================================="
 	     << endl;
 
-    if ( opt_V2 ) {	
-	the_s2s = S2D_Create();
-    }
-    else {
-	the_s2s = S2T_Create();
-    }
+    SVGVisitor svg_visitor;
+    int rv;
 
-    rv = the_s2s->visit(doc);
+    // Build the initial svg tree
+    rv = doc.Accept(&svg_visitor);
 
     if ( opt_d )
 	cout << "======================================================"
 	     << endl;
 
-    rv = the_s2s->compile();
+    if ( !svg_visitor.svg_document ) {
+	cout << "No document.  Empty input file?" << endl;
+	return 0;
+    }
+
+    // Parse the d-attribute of the paths.
+    svg_visitor.parse_paths();
+    if ( opt_t ) {
+	string t1n = tfname;
+	t1n += "-1.xml";
+	svg_visitor.svg_document->SaveFile( t1n.c_str() );
+    }
+    if ( opt_d ) {
+	cout << "Paths:" << endl
+	     << svg_visitor.path_list << endl;
+ 	cout << "======================================================"
+	     << endl;
+   }
+
+    
+    
+#if 0
 
     ofstream ofs;
     ofs.open( ofname );
@@ -175,8 +197,7 @@ main(int argc, const char** argv)
     rv = the_s2s->unparse( ofs );
     ofs.close();
 
-    delete the_s2s;
-
-
+#endif
+    
     return 0;
 }
