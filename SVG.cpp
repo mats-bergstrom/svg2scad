@@ -9,8 +9,8 @@
 // Created On      : Tue Nov 17 16:34:48 2026
 // 
 // Last Modified By: Mats
-// Last Modified On: Fri Nov 20 15:45:05 2026
-// Update Count    : 58
+// Last Modified On: Sun Nov 22 15:13:55 2026
+// Update Count    : 93
 // Status          : $State$
 // 
 // $Locker$
@@ -21,8 +21,65 @@
 
 
 
+bool
+get_visibility(const XMLElement& x)
+{
+    // attribute display="none" --> hidden
+    // attribute display="inherit" --> complex, IGNORE for now!
+    // attribute visibility="hidden" --> hidden
+    // attribute style contains "display:none" -->hidden
+    bool val = true;
+    const char* s;
+
+    DD( x.Name() );
+    s = x.Attribute("inkscape:label");
+    if ( !s ) s = x.Attribute("id");
+    DD( s );
+
+    
+    // Check element itself.
+    if ( val ) {
+	s = x.Attribute("style");
+	if ( s ) {
+	    string style(s);
+	    if ( style.find("display:none") != string::npos )
+		val = false;
+	}
+    }
+    if ( val ) {
+	s = x.Attribute("display");
+	if ( s ) if ( !strcmp(s,"none") ) val = false;
+    }
+    if ( val ) {
+	s = x.Attribute("visibility");
+	if ( s ) if ( !strcmp(s,"hidden") ) val = false;
+    }
+
+
+    // Check upwards, but only group
+    if ( val ) {
+	const XMLNode* pnode = x.Parent();
+	if ( pnode ) {
+	    const XMLElement* pelem = pnode->ToElement();
+	    if ( pelem ) {
+		string name = pelem->Name();
+		if ( name == "g" ) {
+		    val = get_visibility( *pelem );
+		}
+	    }
+	}
+    }
+
+    DD( val );
+
+    return val;
+}
+
+
+
 SVGVisitor::SVGVisitor()
-    : XMLVisitor(), svg_document(0), svg_node(0), context(0), path_list()
+    : XMLVisitor(), svg_document(0), svg_node(0),
+      context(0), text_context(), path_list(), text_list()
 {
     svg_document = new XMLDocument();
     DLL();
@@ -37,7 +94,9 @@ SVGVisitor::~SVGVisitor()
 	free( svg_document );
     svg_document = 0;
     svg_node = 0;
+    text_context = 0;
     erase(path_list);
+    erase(text_list);
 }
 
 
@@ -66,11 +125,9 @@ SVGVisitor::VisitEnter(const XMLElement& x, const XMLAttribute* a)
     if ( !strcmp("text",name) ) {
 	return text_enter(x,a);
     }
-#if 0
     if ( !strcmp("tspan",name) ) {
 	return true;
     }
-#endif
     if ( !strcmp("path",name) ) {
 	return path_enter(x,a);
     }
@@ -97,7 +154,10 @@ SVGVisitor::VisitExit(const XMLElement& x)
     if ( !strcmp("g",name) ) {
 	pop_context();
     }
-
+    if ( !strcmp("text",name) ) {
+	text_exit(x);
+	text_context = 0;
+    }
     return true;
 }
 
@@ -107,6 +167,17 @@ bool
 SVGVisitor::Visit(const XMLText& x)
 {
     DLL();
+    if ( !text_context ) {
+	cout << "WARNING: XMLText not in a text element!" << endl;
+	return true;
+    }
+    const char* s = x.Value();
+    if ( !s || !strlen(s) ) {
+	text_context->str_list.push_back( "" );
+    }
+    else {
+	text_context->str_list.push_back( s );
+    }
     return true;
 }
 
@@ -164,6 +235,10 @@ SVGVisitor::group_enter(const XMLElement& x, const XMLAttribute* a)
     add_attr(x,e,"inkscape:groupmode");
     add_attr(x,e,"transform");
 
+    // Visibility
+    bool is_visible = get_visibility(x);
+    e->SetAttribute( "visible", is_visible?"true":"false");
+
     return true;
 }
 
@@ -189,6 +264,7 @@ SVGVisitor::path_enter(const XMLElement& x, const XMLAttribute* a)
     SVGPath* p = new SVGPath( e );
     path_list.push_back(p);
     p->name = s;
+
 #if 0
     e->SetUserData( p );
 #endif
@@ -197,6 +273,10 @@ SVGVisitor::path_enter(const XMLElement& x, const XMLAttribute* a)
     add_name(x,e);
     add_attr(x,e,"d");
     add_attr(x,e,"transform");
+
+    // Visibility
+    bool is_visible = get_visibility(x);
+    e->SetAttribute( "visible", is_visible?"true":"false");
 
     return true;
 }
@@ -215,17 +295,45 @@ SVGVisitor::text_enter(const XMLElement& x, const XMLAttribute* a)
     // Create a text node
     XMLElement* e = svg_document->NewElement( "text" );
     context->InsertEndChild( e );
-#if 0
     SVGText* p = new SVGText( e );
-    e->SetUserData( p );
-#endif
-    
+    text_context = p;
+    text_list.push_back( p );
+
     // Extract relevant attributes
     add_name(x,e);
-    
+
+    // Visibility
+    bool is_visible = get_visibility(x);
+    e->SetAttribute( "visible", is_visible?"true":"false");
+
     return true;
 }
 
+
+
+bool
+SVGVisitor::text_exit(const XMLElement& x)
+{
+    // Populate the XMLElement in the built-up tree with the string list.
+    if ( !text_context ) {
+	cout << "ERROR: exit text with no context!" << endl;
+    }
+    if ( !text_context->e ) {
+	cout << "ERROR: exit text with no XML tree element!" << endl;
+    }
+    if ( !text_context->str_list.empty() ) {
+	StrList::const_iterator i = text_context->str_list.begin();
+	StrList::const_iterator i_end = text_context->str_list.end();
+	string str("\n");
+	while ( i != i_end ) {
+	    str += *i;
+	    str += "\n";
+	    ++i;
+	}
+	text_context->e->SetText( str.c_str() );
+    }
+    return true;
+}
 
 
 
@@ -287,6 +395,21 @@ SVGVisitor::parse_paths()
 }
 
 
+void
+SVGVisitor::unparse_paths(ostream& os) const
+{
+    SVGPath_list_t::const_iterator i     = path_list.begin();
+    SVGPath_list_t::const_iterator i_end = path_list.end();
+    os << endl
+       << "// Paths ------------------------ " << endl;
+    
+    while ( i != i_end ) {
+	(*i)->unparse(os);
+	++i;
+    }
+}
+
+
 
 void
 SVGNode::set_attribute(const char* attr, const char* val)
@@ -308,6 +431,19 @@ erase( SVGPath_list_t& pl)
 	if ( x )
 	    delete x;
     }    
+}
+
+
+
+void
+erase( SVGText_list_t& tl)
+{
+    while ( !tl.empty() ) {
+	SVGText* x = tl.front();
+	tl.pop_front();
+	if ( x )
+	    delete x;
+    }
 }
 
 

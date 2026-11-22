@@ -50,7 +50,7 @@
          x="7.1921487"
          y="13.207398">Test of svg2scad</tspan></text>
     <path
-       style="opacity:0.5;fill:#00ff00;stroke:#000000;stroke-width:0.068"
+       style="display:inline;opacity:0.5;fill:#00ff00;stroke:#000000;stroke-width:0.068"
        d="M 20.138014,36.353038 44.460548,27.199394 58.583311,49.168137 C 54.050079,63.901143 41.409334,45.15797 41.845222,68.26002 Z"
        id="path1"
        inkscape:label="Path1"
@@ -81,7 +81,8 @@
     </g>
     <g
        id="g4"
-       inkscape:label="Group4">
+       inkscape:label="Group4"
+       style="display:inline">
       <path
          style="opacity:0.5;fill:#00ff00;stroke:#000000;stroke-width:0.068"
          d="m 55.183388,155.61192 c 55.967982,7.58445 55.967982,7.58445 55.967982,7.58445 l -32.953111,24.32254 z"
@@ -101,5 +102,26 @@
          id="path3-6"
          inkscape:label="Path36" />
     </g>
+    <text
+       xml:space="preserve"
+       style="font-size:4.23333px;text-align:center;fill:#000000;stroke-width:0.600001"
+       x="85.782707"
+       y="27.199392"
+       id="text4"><tspan
+         sodipodi:role="line"
+         id="tspan4"
+         style="stroke-width:0.6"
+         x="85.782707"
+         y="27.199392">$code</tspan><tspan
+         sodipodi:role="line"
+         style="stroke-width:0.6"
+         x="85.782707"
+         y="32.491055"
+         id="tspan5" /><tspan
+         sodipodi:role="line"
+         style="stroke-width:0.6"
+         x="85.782707"
+         y="37.782715"
+         id="tspan7">a = 10;</tspan></text>
   </g>
 </svg>

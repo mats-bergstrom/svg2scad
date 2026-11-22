@@ -8,8 +8,8 @@
 // Created On      : Tue Nov 17 16:06:24 2026
 // 
 // Last Modified By: Mats
-// Last Modified On: Fri Nov 20 15:52:45 2026
-// Update Count    : 59
+// Last Modified On: Sun Nov 22 15:08:56 2026
+// Update Count    : 71
 // 
 
 
@@ -23,6 +23,8 @@
 #include <iostream>
 
 #include <tinyxml2.h>
+
+#include "str.hpp"
 
 using namespace std;
 using namespace tinyxml2;
@@ -60,7 +62,7 @@ typedef SVGPathTokenList_t::const_iterator SVGPathTLIter_t;
 #define DLL() do{if(opt_dd)cout<<__PRETTY_FUNCTION__<<endl;}while(0)
 
 #define PP(X) do{for(unsigned i=(X);i;--i)cout << "  ";}while(0)
-#define DD(X) do{if(opt_dd)cout<<__PRETTY_FUNCTION__<<" "<<#X<<"="<<X<<endl;}while(0)
+#define DD(X) do{if(opt_dd)cout<<__PRETTY_FUNCTION__<<':'<<__LINE__<<" "<<#X<<"="<<X<<endl;}while(0)
 #define PPD(L,X) do{if(opt_dd){PP(L);DD(X);}}while(0)
 #define PLE(L,X) do{if(opt_dd){PP(L);LLE(X);}}while(0)
 
@@ -128,16 +130,18 @@ public:
 // Base class for all SVG nodes.
 class SVGNode {
 public:
-    SVGNode( XMLElement* ee=0 ) : e(ee) {}
+    SVGNode( XMLElement* ee=0 ) : e(ee), is_visible(true) {}
     virtual SVGSvg* to_svg()     { return 0; }
     virtual SVGGroup* to_group() { return 0; }
     virtual SVGPath* to_path()   { return 0; }
     virtual SVGText* to_text()   { return 0; }
-    virtual ostream& cvs(ostream& os) const {os<<"SVGNode{}"; return os;}
+    virtual ostream& cvs(ostream& os) const
+	{os<<"SVGNode{visible="<<is_visible<<"}"; return os;}
 
     void set_attribute(const char* attr, const char* val);
     
     XMLElement* e;
+    bool is_visible;
 };
 inline ostream& operator<<(ostream& os, const SVGNode& n)
 	{ return n.cvs(os); }
@@ -174,6 +178,8 @@ public:
 
     int parse();			// Parse the "d" attribute.
     void calc_bb();			// Calculate bounding box.
+
+    ostream& unparse(ostream& os) const;
     
     string		name;
     SVGTrans		trans;
@@ -183,12 +189,12 @@ public:
 };
 
 
-// SVG Text
+// SVG Text, 
 class SVGText : public SVGNode {
 public:
-    SVGText( XMLElement* ee=0 ) : SVGNode(ee) {};
+    SVGText( XMLElement* ee=0 ) : SVGNode(ee), str_list() {};
     virtual SVGText* to_text()   { return this; }
-    // StrList sl;
+    StrList str_list;
 };
 
 
@@ -199,16 +205,20 @@ ostream& cvs(const SVGPath_list_t& pl, ostream& os);
 inline ostream& operator<<(ostream& os, const SVGPath_list_t& pl)
 	{ return cvs(pl,os); }
 
+typedef deque<SVGText*> SVGText_list_t;
+void erase( SVGText_list_t& tl);	// Delete contents
+
 
 // -----------------------------------------------------------------------------
 
 class SVGVisitor : public XMLVisitor {
 public:
-    XMLDocument* svg_document;
-    //    SVGSvg*	 svg_node;
-    XMLElement*  svg_node;
-    XMLElement*  context;
-    SVGPath_list_t path_list;
+    XMLDocument* svg_document;		// The document being created.
+    XMLElement*  svg_node;		// The svg node in avg_document
+    XMLElement*  context;		// The context (group or svg) or 0
+    SVGText*	 text_context;		// The current text context
+    SVGPath_list_t path_list;		// List of all paths.
+    SVGText_list_t text_list;		// List of all text elements
     
     ~SVGVisitor();
     SVGVisitor();
@@ -228,12 +238,16 @@ public:
     bool text_enter(const XMLElement& x, const XMLAttribute* a);
     bool path_enter(const XMLElement& x, const XMLAttribute* a);
 
+    bool text_exit(const XMLElement& x);
+
     void pop_context();
 
     static void add_name(const XMLElement& x, XMLElement* e);
     static bool add_attr(const XMLElement& x, XMLElement* e, const char* attr);
 
     bool parse_paths();
+
+    void unparse_paths(ostream& os) const;
     
 private:
     SVGVisitor(const SVGVisitor&);

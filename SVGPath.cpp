@@ -8,8 +8,8 @@
 // Created On      : Thu Nov 19 19:07:05 2026
 // 
 // Last Modified By: Mats
-// Last Modified On: Fri Nov 20 15:55:12 2026
-// Update Count    : 67
+// Last Modified On: Sun Nov 22 09:34:01 2026
+// Update Count    : 82
 // 
 
 #include "SVG.hpp"
@@ -828,3 +828,32 @@ SVGPath::calc_bb()
     }
 
 }
+
+
+
+ostream&
+SVGPath::
+unparse(ostream& os) const
+{
+    os << endl
+       << "// Path " << '"' << name << '"' << endl
+       << name << "_min = " << bb_min << ';' << endl
+       << name << "_max = " << bb_max << ';' << endl
+       << name << "_path = [" << endl;
+
+    SVGPointList_t::const_iterator i = point_list.begin();
+    SVGPointList_t::const_iterator i_end = point_list.end();
+    if ( i != i_end )
+	os << "\t" << *i;
+    ++i;
+    while ( i != i_end ) {
+	os << ',' << endl
+	   << "\t" << *i;
+	++i;
+    }
+    os << endl
+       << "];" << endl
+       << endl;
+    return os;
+}
+

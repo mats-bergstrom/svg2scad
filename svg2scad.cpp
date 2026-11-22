@@ -8,11 +8,12 @@
 // Created On      : Sun Jan 11 21:02:01 2026
 // 
 // Last Modified By: Mats
-// Last Modified On: Fri Nov 20 15:52:47 2026
-// Update Count    : 607
+// Last Modified On: Sat Nov 21 17:00:23 2026
+// Update Count    : 610
 // 
 
 
+#include <fstream>
 #include "SVG.hpp"
 
 
@@ -43,6 +44,7 @@ do_help()
     cout << argv0 << "[-h][-d][-v][-t] <input>" << endl
 	 << "\t-h		Print help. (This message)." << endl
 	 << "\t-d		Turn on debug prints." << endl
+	 << "\t-dd		Turn on debug prints, trace." << endl
 	 << "\t-t		Save intermediate trees" << endl
 	 << "\t-v		Turn on verbose mode." << endl
 	 << "\t-dL <val>	Step in curves, default = 1.0" << endl;
@@ -70,6 +72,12 @@ main(int argc, const char** argv)
 	else
 	if ( !arg.compare("-d") ) {
 	    opt_d = 1;
+	    opt_v = 1;
+	    n = 1;
+	}
+	else
+	if ( !arg.compare("-dd") ) {
+	    opt_dd = 1;
 	    opt_v = 1;
 	    n = 1;
 	}
@@ -181,9 +189,17 @@ main(int argc, const char** argv)
 	     << svg_visitor.path_list << endl;
  	cout << "======================================================"
 	     << endl;
-   }
+    }
 
-    
+
+    // Unparse contents
+    // .. for now just dump paths to the default output file
+    do {
+	ofstream ofs;
+	ofs.open( ofname );
+	svg_visitor.unparse_paths( ofs );
+	ofs.close();
+    } while(0);
     
 #if 0
 
