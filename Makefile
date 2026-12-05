@@ -8,8 +8,8 @@
 ## Created On      : Sun Jan 11 21:03:31 2026
 ## 
 ## Last Modified By: Mats
-## Last Modified On: Thu Dec  3 16:57:51 2026
-## Update Count    : 29
+## Last Modified On: Sat Dec  5 19:14:09 2026
+## Update Count    : 30
 ###############################################################################
 
 
@@ -37,14 +37,6 @@ SVGTrans.o: SVGTrans.cpp SVG.hpp str.hpp
 SVGText.o: SVGText.cpp SVG.hpp str.hpp
 
 str.o: str.cpp str.hpp
-
-#s2s.o: s2s.cpp s2s.hpp str.hpp
-
-#s2d.o: s2d.cpp s2d.hpp s2s.hpp str.hpp
-
-#s2t.o: s2t.cpp s2t.hpp s2s.hpp str.hpp
-
-#str.o: str.cpp str.hpp
 
 clean:
 	rm *.o *~ svg2scad
