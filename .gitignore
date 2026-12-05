@@ -3,3 +3,4 @@
 svg2scad
 *.scad
 *.xml
+.gdb_history
