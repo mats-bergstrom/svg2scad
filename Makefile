@@ -8,8 +8,8 @@
 ## Created On      : Sun Jan 11 21:03:31 2026
 ## 
 ## Last Modified By: Mats
-## Last Modified On: Thu Nov 19 21:17:56 2026
-## Update Count    : 26
+## Last Modified On: Thu Dec  3 16:57:51 2026
+## Update Count    : 29
 ###############################################################################
 
 
@@ -24,13 +24,17 @@ CC=g++
 
 all: svg2scad
 
-svg2scad: svg2scad.o SVG.o SVGPath.o str.cpp
+svg2scad: svg2scad.o SVG.o SVGPath.o SVGTrans.o SVGText.o str.o
 
 svg2scad.o: svg2scad.cpp SVG.hpp
 
 SVG.o: SVG.cpp SVG.hpp
 
 SVGPath.o: SVGPath.cpp SVG.hpp str.hpp
+
+SVGTrans.o: SVGTrans.cpp SVG.hpp str.hpp
+
+SVGText.o: SVGText.cpp SVG.hpp str.hpp
 
 str.o: str.cpp str.hpp
 

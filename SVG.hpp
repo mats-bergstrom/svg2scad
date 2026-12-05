@@ -5,11 +5,11 @@
 // Description     : SVG tree of XML data.
 // 
 // Author          : Mats
-// Created On      : Tue Nov 17 16:06:24 2026
+// Created On      : Tue Nov 17 18:06:24 2026
 // 
 // Last Modified By: Mats
-// Last Modified On: Sun Nov 22 15:08:56 2026
-// Update Count    : 71
+// Last Modified On: Sat Dec  5 17:44:12 2026
+// Update Count    : 136
 // 
 
 
@@ -35,6 +35,7 @@ using namespace tinyxml2;
 extern int opt_t;				// Save svg trees.
 extern int opt_d;				// Debug prints.
 extern int opt_dd;				// Debug prints.
+extern int opt_dt;				// Debug prints, transfoms.
 extern int opt_v;				// Verbose mode.
 extern int opt_fixme;				// Print FIXMEs.
 
@@ -58,11 +59,12 @@ typedef SVGPathTokenList_t::const_iterator SVGPathTLIter_t;
 
 #define LLE(x) cout << #x << " = " << x << endl
 
-#define LL() do{cout<<__PRETTY_FUNCTION__<<endl;}while(0)
+#define LL() do{cout<<__PRETTY_FUNCTION__<<':'<<__LINE__<<endl;}while(0)
 #define DLL() do{if(opt_dd)cout<<__PRETTY_FUNCTION__<<endl;}while(0)
 
 #define PP(X) do{for(unsigned i=(X);i;--i)cout << "  ";}while(0)
 #define DD(X) do{if(opt_dd)cout<<__PRETTY_FUNCTION__<<':'<<__LINE__<<" "<<#X<<"="<<X<<endl;}while(0)
+#define DT(X) do{if(opt_dt)cout<<__PRETTY_FUNCTION__<<':'<<__LINE__<<" "<<#X<<"="<<X<<endl;}while(0)
 #define PPD(L,X) do{if(opt_dd){PP(L);DD(X);}}while(0)
 #define PLE(L,X) do{if(opt_dd){PP(L);LLE(X);}}while(0)
 
@@ -121,10 +123,45 @@ bool operator== (const SVGPoint& a, const SVGPoint& b);
 // -----------------------------------------------------------------------------
 
 // Element Transformation
+// x' = a x + c y + e	X' = A*X
+// y' = b x + d y + f
 class SVGTrans {
 public:
-    int todo;
+    double a;
+    double b;
+    double c;
+    double d;
+    double e;
+    double f;
+
+    SVGTrans() : a(1), b(0), c(0), d(1), e(0), f(0) {}
+
+    SVGTrans& set_unit() {
+	a = 1; b = 0; c = 0; d = 1; e = 0; f = 0; return *this;
+    }
+   SVGTrans& set_mat(double aa, double bb, double cc,
+		      double dd, double ee, double ff ) {
+	a = aa; b = bb; c = cc; d = dd; e = ee; f = ff; return *this;
+    }
+    SVGTrans& set_translate(double ee, double ff) {
+	a = 1; b = 0; c = 0; d = 1; e = ee; f = ff; return *this;
+    }
+    SVGTrans& set_scale(double aa, double dd ) {
+	a = aa; b = 0; c = 0; d = dd; e = 0; f = 0; return *this;
+    }
+    SVGTrans& set_rotate(double phi, double x, double y);
+    SVGTrans& set_scew_x(double phi);
+    SVGTrans& set_scew_y(double phi);
+    bool      set( const char* t_str );
+
+    SVGTrans& prepend(const SVGTrans& X); // this = X*this
+
+    SVGPoint apply( const SVGPoint& p) const;
+
+    ostream& cvs( ostream& os) const;
 };
+
+inline ostream& operator << (ostream& os, const SVGTrans& X) { return X.cvs(os); }
 
 
 // Base class for all SVG nodes.
@@ -139,6 +176,9 @@ public:
 	{os<<"SVGNode{visible="<<is_visible<<"}"; return os;}
 
     void set_attribute(const char* attr, const char* val);
+
+    const SVGNode* parent() const;
+    SVGTrans parent_gtrans() const;
     
     XMLElement* e;
     bool is_visible;
@@ -150,21 +190,18 @@ inline ostream& operator<<(ostream& os, const SVGNode& n)
 // -----------------------------------------------------------------------------
 // Metastructure
 
-// SVG Top class
-class SVGSvg : public SVGNode {
-public:
-    SVGSvg( XMLElement* ee=0 ) : SVGNode(ee) {};
-    virtual SVGSvg* to_svg()     { return this; }
-};
 
 
 // SVG Group
 class SVGGroup : public SVGNode {
 public:
-    SVGGroup( XMLElement* ee=0 ) : SVGNode(ee), is_layer(false), trans() {};
+    SVGGroup( XMLElement* ee=0 ) : SVGNode(ee), is_layer(false),
+				   trans(), gtrans() {};
     virtual SVGGroup* to_group() { return this; }
+    int parse_transform();
     bool is_layer;
-    SVGTrans trans;
+    SVGTrans trans;			// Node transformation
+    SVGTrans gtrans;			// Global trans, using parents gtrans!
 };
 
 
@@ -172,17 +209,22 @@ public:
 class SVGPath : public SVGNode {
 public:
     SVGPath( XMLElement* ee=0 )
-	: SVGNode(ee), name(), trans(), point_list(),bb_min(),bb_max() {};
+	: SVGNode(ee), name(), trans(), gtrans(),
+	  point_list(),bb_min(),bb_max() {};
     virtual SVGPath* to_path()   { return this; }
     virtual ostream& cvs(ostream& os) const;
 
-    int parse();			// Parse the "d" attribute.
+    int parse_d();			// Parse the "d" attribute.
+    int parse_transform();		// Apply transformations.
     void calc_bb();			// Calculate bounding box.
+
+    int transform();			// Apply transformation to points.
 
     ostream& unparse(ostream& os) const;
     
     string		name;
     SVGTrans		trans;
+    SVGTrans		gtrans;		// Global trans, using parents gtrans!
     SVGPointList_t	point_list;
     SVGPoint		bb_min;
     SVGPoint		bb_max;
@@ -192,9 +234,23 @@ public:
 // SVG Text, 
 class SVGText : public SVGNode {
 public:
-    SVGText( XMLElement* ee=0 ) : SVGNode(ee), str_list() {};
-    virtual SVGText* to_text()   { return this; }
+    typedef enum {
+	TT_Unknown = 0,
+	TT_None,
+	TT_Code,
+	TT_Settings,
+	TT_MAX
+    } SVGTextType_t;
+    
     StrList str_list;
+    SVGTextType_t type;
+    
+    SVGText( XMLElement* ee=0 ) : SVGNode(ee), str_list(), type(TT_Unknown) {};
+    virtual SVGText* to_text()   { return this; }
+    
+    void classify();			// Set type attribute.
+    bool do_settings(SVGSvg& svg);	// Handle settings
+    bool do_code(SVGSvg& svg);		// Handle code
 };
 
 
@@ -209,6 +265,48 @@ typedef deque<SVGText*> SVGText_list_t;
 void erase( SVGText_list_t& tl);	// Delete contents
 
 
+// SVG Top class
+class SVGSvg : public SVGNode {
+public:
+    ~SVGSvg();
+    SVGSvg( XMLElement* ee=0 ) : SVGNode(ee), width(0), height(0),
+				 origin(OT_SVG), path_list(), text_list() {}
+    virtual SVGSvg* to_svg()     { return this; }
+
+    void process();			// Process SVG data.
+    bool set( const string& tag, const string& val );
+    bool set_origin( const string& tag, const string& val );
+
+    bool apply_transforms();
+
+    bool handle_metavar(const string& var, const string& arg, string& val)const;
+    bool handle_metavar_X( const string& arg, string& val, const char* x )const;
+    bool handle_metavar_min2zero( const string& arg, string& val ) const;
+    bool handle_metavar_max2zero( const string& arg, string& val ) const;
+    bool handle_metavar_com2zero( const string& arg, string& val ) const;
+
+    const SVGPath*	get_path( const string& name ) const;
+
+    bool parse_texts();
+
+    void unparse_paths(ostream& os) const;
+    void unparse(ostream& os) const;
+
+    
+    double width;
+    double height;
+
+    typedef enum {
+	OT_SVG = 0,
+	OT_Scad,
+	IT_MAX
+    } Origin_t;
+    Origin_t origin;
+    
+    SVGPath_list_t path_list;		// List of all paths.
+    SVGText_list_t text_list;		// List of all text elements
+};
+
 // -----------------------------------------------------------------------------
 
 class SVGVisitor : public XMLVisitor {
@@ -216,9 +314,9 @@ public:
     XMLDocument* svg_document;		// The document being created.
     XMLElement*  svg_node;		// The svg node in avg_document
     XMLElement*  context;		// The context (group or svg) or 0
-    SVGText*	 text_context;		// The current text context
-    SVGPath_list_t path_list;		// List of all paths.
-    SVGText_list_t text_list;		// List of all text elements
+
+    SVGSvg*	   svg;			// The top SVG element
+    SVGText*	   text_context;	// The current text context traversed
     
     ~SVGVisitor();
     SVGVisitor();
@@ -245,9 +343,12 @@ public:
     static void add_name(const XMLElement& x, XMLElement* e);
     static bool add_attr(const XMLElement& x, XMLElement* e, const char* attr);
 
-    bool parse_paths();
+    bool apply_transforms()	{ return svg->apply_transforms(); }
 
-    void unparse_paths(ostream& os) const;
+    bool parse_texts()		{ return svg->parse_texts(); }
+
+    void unparse_paths(ostream& os) const { return svg->unparse_paths(os); }
+    void unparse(ostream& os) const	  { return svg->unparse(os); }
     
 private:
     SVGVisitor(const SVGVisitor&);

@@ -8,8 +8,8 @@
 // Created On      : Thu Nov 19 19:07:05 2026
 // 
 // Last Modified By: Mats
-// Last Modified On: Sun Nov 22 09:34:01 2026
-// Update Count    : 82
+// Last Modified On: Sat Dec  5 17:23:10 2026
+// Update Count    : 90
 // 
 
 #include "SVG.hpp"
@@ -637,6 +637,8 @@ SVGSegment::append( const SVGSegment& seg)
 void
 SVGSegment::append(const SVGPoint& p)
 {
+    // FIXME: Change to always add, (unless equal), then remove duplicates
+    //		after all transformations are done.
     if ( !pl.empty() ) {
 	SVGPoint b = pl.back();
 	b -= p;
@@ -659,6 +661,7 @@ SVGSegment::append(const SVGPoint& p)
 void
 SVGSegment::remove_duplicates()
 {
+    // FIXME: use opt_dR, use a temporary list to add to?
     if ( type == s2D_ST_XYPath ) {
 	SVGPointListIter_t i =   pl.begin();
 	SVGPointListIter_t i_end = pl.end();
@@ -711,7 +714,7 @@ ostream& operator<<( ostream& os, const SVGSegmentList_t& x) {
 
 // -----------------------------------------------------------------------------
 
-bool
+static bool
 add_debug(XMLElement* e, const char* attr, const char* str)
 {
 
@@ -728,7 +731,7 @@ add_debug(XMLElement* e, const char* attr, const char* str)
 
 
 int
-SVGPath::parse()
+SVGPath::parse_d()
 {
     // TODO: Allow for Sections
 
@@ -803,6 +806,8 @@ SVGPath::parse()
 
 
 
+
+
 void
 SVGPath::calc_bb()
 {
@@ -836,9 +841,10 @@ SVGPath::
 unparse(ostream& os) const
 {
     os << endl
-       << "// Path " << '"' << name << '"' << endl
+       << "// Path \"" << name << "\" (" << point_list.size() << ')' << endl
        << name << "_min = " << bb_min << ';' << endl
        << name << "_max = " << bb_max << ';' << endl
+       << name << "_N   = " << point_list.size() << ';' << endl
        << name << "_path = [" << endl;
 
     SVGPointList_t::const_iterator i = point_list.begin();

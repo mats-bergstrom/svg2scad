@@ -8,8 +8,8 @@
 // Created On      : Sun Jan 11 21:02:01 2026
 // 
 // Last Modified By: Mats
-// Last Modified On: Sat Nov 21 17:00:23 2026
-// Update Count    : 610
+// Last Modified On: Sat Dec  5 17:28:46 2026
+// Update Count    : 634
 // 
 
 
@@ -22,6 +22,7 @@
 
 int opt_d = 0;				// Debug prints.
 int opt_dd = 0;				// Debug prints, trace.
+int opt_dt = 0;				// Debug prints related to transf.
 int opt_v = 0;				// Verbose mode.
 int opt_fixme = 0;			// Print FIXMEs.
 int opt_t = 0;				// Save intermediate trees
@@ -45,6 +46,7 @@ do_help()
 	 << "\t-h		Print help. (This message)." << endl
 	 << "\t-d		Turn on debug prints." << endl
 	 << "\t-dd		Turn on debug prints, trace." << endl
+	 << "\t-dt		Turn on debug prints, transforms." << endl
 	 << "\t-t		Save intermediate trees" << endl
 	 << "\t-v		Turn on verbose mode." << endl
 	 << "\t-dL <val>	Step in curves, default = 1.0" << endl;
@@ -79,6 +81,11 @@ main(int argc, const char** argv)
 	if ( !arg.compare("-dd") ) {
 	    opt_dd = 1;
 	    opt_v = 1;
+	    n = 1;
+	}
+	else
+	if ( !arg.compare("-dt") ) {
+	    opt_dt = 1;
 	    n = 1;
 	}
 	else
@@ -140,6 +147,13 @@ main(int argc, const char** argv)
     else {
 	ofname = ifname;
     }
+    // Remove any trailing ".svg"
+    i = ofname.rfind(".svg");
+    if ( i != string::npos ) {
+	if ( i + 4 == ofname.length() ) {
+	    ofname.resize( i );
+	}
+    }
     tfname = ofname;
     ofname += ".scad";
     
@@ -177,19 +191,41 @@ main(int argc, const char** argv)
 	return 0;
     }
 
-    // Parse the d-attribute of the paths.
-    svg_visitor.parse_paths();
+    // Handle texts
+    svg_visitor.parse_texts();
+
+    // Transform paths.
+    svg_visitor.apply_transforms();
+    
+    // Print the xml tree.
     if ( opt_t ) {
 	string t1n = tfname;
-	t1n += "-1.xml";
+	t1n += ".1.xml";
 	svg_visitor.svg_document->SaveFile( t1n.c_str() );
     }
+
+    // Print a list of the paths
     if ( opt_d ) {
 	cout << "Paths:" << endl
-	     << svg_visitor.path_list << endl;
+	     << svg_visitor.svg->path_list << endl;
  	cout << "======================================================"
 	     << endl;
     }
+    else
+    if ( opt_v ) {
+	SVGPath_list_t::const_iterator p = svg_visitor.svg->path_list.begin();
+	SVGPath_list_t::const_iterator p_end = svg_visitor.svg->path_list.end();
+	while ( p != p_end ) {
+	    const SVGPath* x = *p;
+	    cout << "Path: " << x->name
+		 << " \t" << x->point_list.size() << " points."
+		 << " \t BBox: [" << x->bb_min << x->bb_max << "] "
+		 << ( x->is_visible ? "\tvisible." : "\tNot visible." )
+		 << endl;
+	    ++p;
+	}
+    }
+
 
 
     // Unparse contents
@@ -197,23 +233,11 @@ main(int argc, const char** argv)
     do {
 	ofstream ofs;
 	ofs.open( ofname );
-	svg_visitor.unparse_paths( ofs );
+	svg_visitor.unparse( ofs );
 	ofs.close();
     } while(0);
     
-#if 0
 
-    ofstream ofs;
-    ofs.open( ofname );
-    if ( ofs.rdstate() & ofstream::failbit ) {
-	cerr << "Failed to open " << ofname << endl;
-	exit( EXIT_FAILURE );
-    }
-
-    rv = the_s2s->unparse( ofs );
-    ofs.close();
-
-#endif
     
     return 0;
 }
