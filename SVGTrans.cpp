@@ -8,8 +8,8 @@
 // Created On      : Sat Dec  5 12:56:46 2026
 // 
 // Last Modified By: Mats
-// Last Modified On: Sat Dec  5 17:51:15 2026
-// Update Count    : 47
+// Last Modified On: Sun Dec  6 15:08:05 2026
+// Update Count    : 48
 // 
 
 
@@ -515,11 +515,12 @@ SVGTrans::set_scew_y(double phi)
 
 
 int
-SVGPath::transform()
+SVGPath::transform( const SVGTrans& svg_trans )
 {
     // Apply gtrans to each poin in the point list.
 
     SVGTrans T = gtrans;
+    T.prepend( svg_trans );
     DT(T);
     SVGPointList_t::iterator i = point_list.begin();
     SVGPointList_t::iterator i_max = point_list.end();

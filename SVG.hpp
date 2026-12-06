@@ -8,8 +8,8 @@
 // Created On      : Tue Nov 17 18:06:24 2026
 // 
 // Last Modified By: Mats
-// Last Modified On: Sat Dec  5 17:44:12 2026
-// Update Count    : 136
+// Last Modified On: Sun Dec  6 15:12:17 2026
+// Update Count    : 142
 // 
 
 
@@ -218,7 +218,7 @@ public:
     int parse_transform();		// Apply transformations.
     void calc_bb();			// Calculate bounding box.
 
-    int transform();			// Apply transformation to points.
+    int transform( const SVGTrans& T );	// Apply transformation to points.
 
     ostream& unparse(ostream& os) const;
     
@@ -270,11 +270,15 @@ class SVGSvg : public SVGNode {
 public:
     ~SVGSvg();
     SVGSvg( XMLElement* ee=0 ) : SVGNode(ee), width(0), height(0),
-				 origin(OT_SVG), path_list(), text_list() {}
+				 origin(OT_SVG), path_list(), text_list(),
+				 trans() {}
     virtual SVGSvg* to_svg()     { return this; }
 
-    void process();			// Process SVG data.
-    bool set( const string& tag, const string& val );
+    // Set page data.
+    void set_page();
+    
+    // Settings handling.
+    bool set( const string& tag, const string& val ); 
     bool set_origin( const string& tag, const string& val );
 
     bool apply_transforms();
@@ -305,6 +309,8 @@ public:
     
     SVGPath_list_t path_list;		// List of all paths.
     SVGText_list_t text_list;		// List of all text elements
+
+    SVGTrans trans;			// Top level transformation.
 };
 
 // -----------------------------------------------------------------------------

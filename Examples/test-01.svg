@@ -24,8 +24,8 @@
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="mm"
      inkscape:zoom="1.0116647"
-     inkscape:cx="201.1536"
-     inkscape:cy="481.87903"
+     inkscape:cx="469.02892"
+     inkscape:cy="639.04572"
      inkscape:window-width="1878"
      inkscape:window-height="1011"
      inkscape:window-x="0"
@@ -140,24 +140,24 @@
          id="tspan10" /></text>
     <text
        xml:space="preserve"
-       style="font-size:4.23333333px;text-align:center;fill:#000000;stroke-width:0.600001"
+       style="font-size:4.23333px;text-align:center;fill:#000000;stroke-width:0.600001"
        x="27.983994"
        y="215.76443"
        id="text2"><tspan
          sodipodi:role="line"
          id="tspan2"
-         style="stroke-width:0.6;font-size:4.23333333px"
+         style="font-size:4.23333px;stroke-width:0.6"
          x="27.983994"
          y="215.76443">$settings</tspan><tspan
          sodipodi:role="line"
-         style="stroke-width:0.6;font-size:4.23333333px"
+         style="font-size:4.23333px;stroke-width:0.6"
          x="27.983994"
-         y="217.52832"
-         id="tspan3">abc:def</tspan><tspan
+         y="221.05609"
+         id="tspan3">origin : scad;</tspan><tspan
          sodipodi:role="line"
-         style="stroke-width:0.6;font-size:4.23333333px"
+         style="font-size:4.23333px;stroke-width:0.6"
          x="27.983994"
-         y="219.29221"
+         y="226.34776"
          id="tspan6" /></text>
     <path
        id="rect6"
