@@ -8,8 +8,8 @@
 // Created On      : Mon Mar 23 18:28:00 2026
 // 
 // Last Modified By: Mats
-// Last Modified On: Sat Mar 28 15:48:39 2026
-// Update Count    : 30
+// Last Modified On: Sun Nov 22 15:12:43 2026
+// Update Count    : 33
 // 
 
 
@@ -81,8 +81,8 @@ StrList::chomp( string& str )
 void
 StrList::chomp()
 {
-    string_list_iter_t i = begin();
-    string_list_iter_t i_max = end();
+    iterator i = begin();
+    iterator i_max = end();
     while ( i != i_max ) {
 	chomp( *i );
 	++i;

@@ -8,8 +8,8 @@
 // Created On      : Mon Mar 23 18:13:50 2026
 // 
 // Last Modified By: Mats
-// Last Modified On: Sat Mar 28 14:05:52 2026
-// Update Count    : 14
+// Last Modified On: Sun Nov 22 11:03:08 2026
+// Update Count    : 16
 // 
 
 #ifndef __STR_HPP__
@@ -27,8 +27,6 @@ void skip_ws( const char* &s );
 
 
 typedef deque<string> string_list_t;
-typedef string_list_t::iterator string_list_iter_t;
-typedef string_list_t::const_iterator string_list_citer_t;
 
 class MetaVariableMarker {
     // A metavariable is '$' <name> '(' <arg-lis> ')'
@@ -78,8 +76,8 @@ public:
     static void chomp(string& );     // Remove initial and trailing WS
     void chomp();		     // comp all strings in the list.
     ostream& print(ostream& os) const {
-	string_list_citer_t i = begin();
-	string_list_citer_t i_max = end();
+	const_iterator i = begin();
+	const_iterator i_max = end();
 	while ( i != i_max ) {
 	    os << *i;
 	    ++i;

@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="210mm"
+   height="297mm"
+   viewBox="0 0 210 297"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   sodipodi:docname="test-01.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:zoom="1.0116647"
+     inkscape:cx="469.02892"
+     inkscape:cy="639.04572"
+     inkscape:window-width="1878"
+     inkscape:window-height="1011"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <text
+       xml:space="preserve"
+       style="font-size:8.46667px;text-align:center;fill:#000000;stroke-width:0.600001"
+       x="7.1921487"
+       y="13.207398"
+       id="text1"><tspan
+         sodipodi:role="line"
+         id="tspan1"
+         style="font-size:8.46667px;stroke-width:0.6"
+         x="7.1921487"
+         y="13.207398">Test of svg2scad</tspan></text>
+    <path
+       style="display:inline;opacity:0.5;fill:#00ff00;stroke:#000000;stroke-width:0.068"
+       d="M 20.138014,36.353038 44.460548,27.199394 58.583311,49.168137 C 54.050079,63.901143 41.409334,45.15797 41.845222,68.26002 Z"
+       id="path1"
+       inkscape:label="Path1"
+       sodipodi:nodetypes="ccccc" />
+    <g
+       id="g3">
+      <path
+         style="opacity:0.5;fill:#00ff00;stroke:#000000;stroke-width:0.068"
+         d="M 116.60537,97.290143 106.4056,81.598184 77.637006,102.25926 Z"
+         id="path2"
+         inkscape:label="Path2" />
+      <path
+         style="opacity:0.5;fill:#00ff00;stroke:#000000;stroke-width:0.068"
+         d="m 83.428913,113.24363 21.968747,-2.35379 -19.614953,-5.49218 z"
+         id="path3" />
+    </g>
+    <g
+       id="g3-7"
+       transform="translate(66.845326,-42.126876)">
+      <path
+         style="opacity:0.5;fill:#00ff00;stroke:#000000;stroke-width:0.068"
+         d="M 77.675194,97.290143 87.874969,81.598184 116.64356,102.25926 Z"
+         id="path2-0" />
+      <path
+         style="opacity:0.5;fill:#00ff00;stroke:#000000;stroke-width:0.068"
+         d="m 83.428913,113.24363 21.968747,-2.35379 -19.614953,-5.49218 z"
+         id="path3-9" />
+    </g>
+    <g
+       id="g4"
+       inkscape:label="Group4"
+       style="display:inline">
+      <path
+         style="opacity:0.5;fill:#00ff00;stroke:#000000;stroke-width:0.068"
+         d="m 55.183388,155.61192 c 55.967982,7.58445 55.967982,7.58445 55.967982,7.58445 l -32.953111,24.32254 z"
+         id="path4"
+         inkscape:label="Path4" />
+    </g>
+    <g
+       id="g3-3"
+       transform="matrix(0,1.0333224,-1.1980216,0,265.38326,34.676489)">
+      <path
+         style="opacity:0.5;fill:#00ff00;stroke:#000000;stroke-width:0.0346421"
+         d="m 104.47167,97.343539 2.78956,-14.890929 7.86799,19.60639 z"
+         id="path2-5" />
+      <path
+         style="opacity:0.5;fill:#00ff00;stroke:#000000;stroke-width:0.068"
+         d="m 83.428913,113.24363 21.968747,-2.35379 -19.614953,-5.49218 z"
+         id="path3-6"
+         inkscape:label="Path36" />
+    </g>
+    <text
+       xml:space="preserve"
+       style="font-size:4.23333px;text-align:center;fill:#000000;stroke-width:0.600001"
+       x="85.782707"
+       y="27.199392"
+       id="text4"><tspan
+         sodipodi:role="line"
+         id="tspan4"
+         style="stroke-width:0.6"
+         x="85.782707"
+         y="27.199392">$code</tspan><tspan
+         sodipodi:role="line"
+         style="stroke-width:0.6"
+         x="85.782707"
+         y="32.491055"
+         id="tspan5" /><tspan
+         sodipodi:role="line"
+         style="stroke-width:0.6"
+         x="85.782707"
+         y="37.782715"
+         id="tspan7">polygon( $path(Path36) );</tspan><tspan
+         sodipodi:role="line"
+         style="stroke-width:0.6"
+         x="85.782707"
+         y="43.074379"
+         id="tspan8" /><tspan
+         sodipodi:role="line"
+         style="stroke-width:0.6"
+         x="85.782707"
+         y="48.366043"
+         id="tspan9">polygon( $path(Path36BB) );</tspan><tspan
+         sodipodi:role="line"
+         style="stroke-width:0.6"
+         x="85.782707"
+         y="53.657703"
+         id="tspan10" /></text>
+    <text
+       xml:space="preserve"
+       style="font-size:4.23333px;text-align:center;fill:#000000;stroke-width:0.600001"
+       x="27.983994"
+       y="215.76443"
+       id="text2"><tspan
+         sodipodi:role="line"
+         id="tspan2"
+         style="font-size:4.23333px;stroke-width:0.6"
+         x="27.983994"
+         y="215.76443">$settings</tspan><tspan
+         sodipodi:role="line"
+         style="font-size:4.23333px;stroke-width:0.6"
+         x="27.983994"
+         y="221.05609"
+         id="tspan3">origin : scad;</tspan><tspan
+         sodipodi:role="line"
+         style="font-size:4.23333px;stroke-width:0.6"
+         x="27.983994"
+         y="226.34776"
+         id="tspan6" /></text>
+    <path
+       id="rect6"
+       style="fill:none;stroke:#000000;stroke-width:0.068"
+       d="m 129.71495,120.88545 h 9.35503 v 22.76134 h -9.35503 z"
+       sodipodi:nodetypes="ccccc"
+       inkscape:label="Path36BB" />
+  </g>
+</svg>
