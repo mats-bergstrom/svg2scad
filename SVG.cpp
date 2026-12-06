@@ -9,8 +9,8 @@
 // Created On      : Tue Nov 17 18:34:48 2026
 // 
 // Last Modified By: Mats
-// Last Modified On: Sat Dec  5 17:54:27 2026
-// Update Count    : 163
+// Last Modified On: Sun Dec  6 15:41:07 2026
+// Update Count    : 172
 // Status          : $State$
 // 
 // $Locker$
@@ -211,6 +211,9 @@ SVGVisitor::svg_enter(const XMLElement& x, const XMLAttribute* a)
     e->SetUserData( (SVGNode*)svg );
 
     context = e;
+
+    // Extract page data
+    svg->set_page();
     
     // Extract relevant attributes
     add_attr(x,e,"width");
@@ -430,7 +433,7 @@ SVGSvg::apply_transforms()
     SVGPath_list_t::const_iterator i     = path_list.begin();
     SVGPath_list_t::const_iterator i_end = path_list.end();
     while ( i != i_end ) {
-	int n =	(*i)->transform();
+	int n =	(*i)->transform( trans );
 	if ( n < 0 )
 	    return false;
 	DD(n);
@@ -668,6 +671,15 @@ SVGSvg::set_origin( const string& tag, const string& val)
 	}
 	DD( origin );
     }
+    switch ( origin ) {
+    default:
+	trans.set_unit();
+	break;
+    case OT_Scad:
+	trans.set_mat( 1,0, 0,-1, 0,height );
+	break;
+    };
+    
     return rv;
 }
 
@@ -693,4 +705,62 @@ SVGSvg::~SVGSvg()
 {
     erase(path_list);
     erase(text_list);
+}
+
+
+
+static bool
+get_length(const char* s, const char* name, double& val)
+{
+    char* e;
+    double v = strtod( s, &e );
+    if ( e == s ) {
+	cout << "Warning: " << name << " attribute missing!" << endl;
+	return false;
+    }
+    if ( *e ) {				  // possible unign trailing
+	if ( !strncmp(e,"mm",2))	{/* EMPTY */}
+	else if ( !strncmp(e,"cm",2) )	{ val /= 10; }
+	else if ( !strncmp(e,"dm",2) )	{ val /= 100; }
+	else if ( !strncmp(e,"m",1) )	{ val /= 1000; }
+	else if ( !strncmp(e,"inch",4) ){ val *= 2.54; }
+	else {
+	    cout << "Warning: Unsupported unit of " << name
+		 << " attribute value." << endl;
+	}
+    }
+    val = v;
+    return true;
+}
+
+
+void
+SVGSvg::set_page()
+{
+    // For now ignore multi-page.
+    
+    double val;
+    const char* s;
+    bool b;
+    
+    if ( !e ) {
+	cout << "Error: SVG element missing!" << endl;
+	abort();
+    }
+
+    // Get Height
+    val = 297;				// Default.
+    s = e->Attribute( "height" );
+    if ( s ) {
+	b = get_length(s,"height", val);
+    }
+    height = val;
+
+    // Get Width
+    val = 210;				// Default.
+    s = e->Attribute( "width" );
+    if ( s ) {
+	b = get_length(s,"width", val);
+    }
+    width = val;
 }
