@@ -13,6 +13,7 @@ I do 3D modeling using OpenScad and polygons is a very efficient way to do fairl
 | v0.3    | Use text elements for code. |
 | | Use Text elements for settings. |
 | | |
+| v0.4 | Same functionality as v0.3, but major refactoring and transformation are functional |
 | TBD | |
 | | Remove duplicate enties in paths. |
 | | Add arcs in paths. |
@@ -27,9 +28,9 @@ $ svg2scad [options] input.svg
 | -v | Verbose mode. |
 | -d | Enable debug prints. |
 | -dL <double> | Set delta length (in mm) used in splines.  Default is 2.0. |
-| -V2 | Use v0.2x behaviour. |
 
-The output file is named as the input file with ".scad" added.  E.g. The input file "my.svg" will have "my.svg.scad" as output file.
+
+The output file is named as the input file with ".svg" replace with ".scad".
 
 
 # SVG Elements
@@ -42,15 +43,15 @@ Each named polygon will result in 3 variables in the output file
 * An array containing the points of the path.
 * A point corresponding to the maximum point in the path.
 * A point corresponding to the minimum point in the path.
-The names of the variables are: `s2s_label_path`,
-`s2s_label_min` and `s2s_label_max`, respectively
+The names of the variables are: `label_path`,
+`label_min` and `label_max`, respectively
 
 I.e. an SVG path labelled P1 will result in:
 
 ```
-s2s_P1_path = [ . . . ];
-s2s_P1_min = [ xmin, ymin ];
-s2s_P1_max = [ xmax, ymax ];
+P1_path = [ . . . ];
+P1_min = [ xmin, ymin ];
+P1_max = [ xmax, ymax ];
 
 ```
 
@@ -90,7 +91,7 @@ $ name ( arg )
 Example:
 ```
 $com2zero(P1) --> translate([-x_com,-y_com,0])
-$path(P1) --> s2s_P1_path
+$path(P1) --> P1_path
 ```
 
 # Settings
@@ -103,8 +104,8 @@ Settings:
 
 | Tag | Value | Effect |
 | --- | --- | --- |
-| origin | svg | Keep svg origin and coordinate system un change into the output file. |
-| origin | scad | Replace y-values: y_scad = page_height - y_svg. "
+| origin | svg | Keep svg origin and coordinate system unchanges into the output file. |
+| origin | scad | Replace y-values: y_scad = page_height - y_svg. 
 
 The `origin` setting is needed as SVG uses the upper-left corner of a page as origin with y-values increasing downwards and scad has y-values increasing "upwards" (when viewing from the positive z-axis).  Using `origin:scad` replaces all y-values in paths to `page_height - original_y`.
 
@@ -114,9 +115,3 @@ TinyXML is used to parse the SVG file.
 * https://github.com/leethomason/tinyxml2
 * On ubuntu: sudo apt install tinyxml2-dev
 
-After reading the svg document, an "S2S" (SVG2Scad) object is created using
-a factory function.
-The S2S object then visits the document using the tinyxml::XMLVisitor
-and builds up lists of the paths and other relevant elements.
-
-The S2S object then compiles the information and, unparses to the output file.
